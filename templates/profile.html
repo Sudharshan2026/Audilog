@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - Product Listing System{% endblock %}
+
+{% block head %}
+<!-- Profile page specific translate widget styling -->
+<style>
+    .profile-translate-widget {
+        background: white;
+        padding: 8px 12px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e5e7eb;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="px-4 fade-in">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="mb-8">
+            <!-- Inline Google Translate Widget for Profile Page -->
+            <div class="profile-translate-widget inline-block mb-4">
+                <div class="flex items-center space-x-2">
+                    <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="text-sm text-gray-600">Translate:</span>
+                    <div id="google_translate_element_profile"></div>
+                </div>
+            </div>
+            
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Your Profile</h1>
+            <p class="text-gray-600">Manage your account information</p>
+        </div>
+        
+        <!-- Profile Information -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Profile Card -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-xl shadow-sm border p-6 text-center">
+                    <div class="w-24 h-24 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl font-bold text-white">{{ current_user.username[0].upper() }}</span>
+                    </div>
+                    <h2 class="text-xl font-semibold text-gray-900 mb-1">{{ current_user.username }}</h2>
+                    <p class="text-gray-600 mb-4">{{ current_user.user_type.title() }}</p>
+                    
+                    <div class="border-t border-gray-200 pt-4 text-left space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-500">Member Since:</span>
+                            <span class="font-medium text-gray-900">{{ current_user.created_at.strftime('%B %Y') }}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-500">User ID:</span>
+                            <span class="font-medium text-gray-900 font-mono text-xs">{{ current_user.uuid[:8] }}...</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                {% if current_user.user_type == 'vendor' %}
+                    <div class="bg-white rounded-xl shadow-sm border p-6 mt-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Stats</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Total Products:</span>
+                                <span class="font-medium text-gray-900">{{ current_user.products|length }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Active Listings:</span>
+                                <span class="font-medium text-gray-900">{{ current_user.products|length }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Edit Profile Form -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-xl shadow-sm border">
+                    <div class="p-6 border-b border-gray-200">
+                        <h3 class="text-xl font-semibold text-gray-900">Edit Profile</h3>
+                    </div>
+                    <form method="POST" action="{{ url_for('update_profile') }}" class="p-6">
+                        <div class="space-y-6">
+                            <div>
+                                <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                                <input type="text" name="username" id="username" required 
+                                       value="{{ current_user.username }}"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                            </div>
+                            
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                <input type="email" name="email" id="email" required 
+                                       value="{{ current_user.email }}"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                            </div>
+                            
+                            <div>
+                                <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                                <input type="tel" name="phone" id="phone" required 
+                                       value="{{ current_user.phone }}"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                            </div>
+                            
+                            <div>
+                                <label for="user_type" class="block text-sm font-medium text-gray-700 mb-1">Account Type</label>
+                                <input type="text" value="{{ current_user.user_type.title() }}" disabled
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500">
+                                <p class="text-sm text-gray-500 mt-1">Account type cannot be changed after registration</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8">
+                            <button type="submit" 
+                                    class="bg-primary text-white px-6 py-2 rounded-lg font-medium hover:bg-secondary transition-all transform hover:scale-105">
+                                Update Profile
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Account Information -->
+                <div class="bg-white rounded-xl shadow-sm border mt-6">
+                    <div class="p-6 border-b border-gray-200">
+                        <h3 class="text-xl font-semibold text-gray-900">Account Information</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-500 mb-1">Full User ID</h4>
+                                <p class="text-sm font-mono text-gray-900 bg-gray-50 p-2 rounded">{{ current_user.uuid }}</p>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-500 mb-1">Registration Date</h4>
+                                <p class="text-sm text-gray-900">{{ current_user.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-500 mb-1">Account Status</h4>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    Active
+                                </span>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-500 mb-1">Account Type</h4>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {% if current_user.user_type == 'vendor' %}bg-blue-100 text-blue-800{% else %}bg-purple-100 text-purple-800{% endif %}">
+                                    {{ current_user.user_type.title() }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Initialize profile page translate widget -->
+<script type="text/javascript">
+    function initProfileTranslate() {
+        var profileElement = document.getElementById('google_translate_element_profile');
+        if (profileElement && window.google && window.google.translate) {
+            profileElement.innerHTML = "";
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'ml,pa,bn,en,hi,gu,ta,te,or,mr,kok,ks,kn,ne,mni,as,ni,ao',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element_profile');
+        }
+    }
+    
+    // Initialize after Google Translate is loaded
+    setTimeout(initProfileTranslate, 1500);
+</script>
+{% endblock %}

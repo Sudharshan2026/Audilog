@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart - Product Listing System{% endblock %}
+
+{% block head %}
+<!-- Cart page specific translate widget styling -->
+<style>
+    .cart-translate-widget {
+        background: white;
+        padding: 8px 12px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e5e7eb;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="px-4 fade-in">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="mb-8">
+            <!-- Inline Google Translate Widget for Cart Page -->
+            <div class="cart-translate-widget inline-block mb-4">
+                <div class="flex items-center space-x-2">
+                    <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="text-sm text-gray-600">Translate:</span>
+                    <div id="google_translate_element_cart"></div>
+                </div>
+            </div>
+            
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Shopping Cart</h1>
+            <p class="text-gray-600">Review your items before checkout</p>
+        </div>
+        
+        {% if cart_items %}
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Cart Items -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-xl shadow-sm border">
+                        <div class="p-6 border-b border-gray-200">
+                            <h2 class="text-xl font-semibold text-gray-900">Cart Items</h2>
+                        </div>
+                        <div class="divide-y divide-gray-200">
+                            {% for item in cart_items %}
+                                <div class="p-6 flex items-center space-x-4">
+                                    {% if item.product.product_image %}
+                                        <img class="h-20 w-20 rounded-lg object-cover" 
+                                             src="{{ url_for('static', filename='product_images/' + item.product.product_image) }}" 
+                                             alt="{{ item.product.product_name }}">
+                                    {% else %}
+                                        <div class="h-20 w-20 rounded-lg bg-gray-200 flex items-center justify-center">
+                                            <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                            </svg>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div class="flex-1">
+                                        <h3 class="text-lg font-semibold text-gray-900">{{ item.product.product_name }}</h3>
+                                        <p class="text-gray-600">by {{ item.product.vendor.username }}</p>
+                                        <p class="text-primary font-medium">${{ "%.2f"|format(item.product.price) }} each</p>
+                                    </div>
+                                    
+                                    <div class="flex items-center space-x-4">
+                                        <form method="POST" action="{{ url_for('update_cart', cart_id=item.id) }}" class="flex items-center space-x-2">
+                                            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.product_quantity }}"
+                                                   class="w-16 px-2 py-1 border border-gray-300 rounded text-center focus:outline-none focus:ring-1 focus:ring-primary">
+                                            <button type="submit" class="text-primary hover:text-secondary text-sm">Update</button>
+                                        </form>
+                                        
+                                        <div class="text-right">
+                                            <p class="font-semibold text-gray-900">${{ "%.2f"|format(item.quantity * item.product.price) }}</p>
+                                            <a href="{{ url_for('remove_from_cart', cart_id=item.id) }}" 
+                                               class="text-red-600 hover:text-red-900 text-sm"
+                                               onclick="return confirm('Remove this item from cart?')">Remove</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order Summary -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-xl shadow-sm border sticky top-6">
+                        <div class="p-6 border-b border-gray-200">
+                            <h2 class="text-xl font-semibold text-gray-900">Order Summary</h2>
+                        </div>
+                        <div class="p-6">
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Items ({{ cart_items|length }})</span>
+                                    <span class="font-medium">${{ "%.2f"|format(total_amount) }}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Shipping</span>
+                                    <span class="font-medium">Free</span>
+                                </div>
+                                <div class="border-t border-gray-200 pt-3">
+                                    <div class="flex justify-between">
+                                        <span class="text-lg font-semibold text-gray-900">Total</span>
+                                        <span class="text-lg font-semibold text-primary">${{ "%.2f"|format(total_amount) }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6 space-y-3">
+                                <a href="{{ url_for('checkout') }}" 
+                                   class="w-full bg-primary text-white py-3 px-4 rounded-lg font-medium hover:bg-secondary transition-all text-center block">
+                                    Proceed to Checkout
+                                </a>
+                                <a href="{{ url_for('customer_dashboard') }}" 
+                                   class="w-full bg-gray-200 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-300 transition-all text-center block">
+                                    Continue Shopping
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="bg-white rounded-xl shadow-sm border p-12 text-center">
+                <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5-6m0 0L4 5M7 13h10m0 0l1.5 6M17 13l1.5 6"></path>
+                </svg>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">Your cart is empty</h3>
+                <p class="text-gray-600 mb-6">Start shopping to add items to your cart</p>
+                <a href="{{ url_for('customer_dashboard') }}" 
+                   class="bg-primary text-white px-6 py-3 rounded-lg font-medium hover:bg-secondary transition-all">
+                    Browse Products
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Initialize cart page translate widget -->
+<script type="text/javascript">
+    function initCartTranslate() {
+        var cartElement = document.getElementById('google_translate_element_cart');
+        if (cartElement && window.google && window.google.translate) {
+            cartElement.innerHTML = "";
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'ml,pa,bn,en,hi,gu,ta,te,or,mr,kok,ks,kn,ne,mni,as,ni,ao',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element_cart');
+        }
+    }
+    
+    // Initialize after Google Translate is loaded
+    setTimeout(initCartTranslate, 1500);
+</script>
+{% endblock %}

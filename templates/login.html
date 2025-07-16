@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Product Listing System{% endblock %}
+
+{% block head %}
+<!-- Page-specific Google Translate styling -->
+<style>
+    .login-translate-widget {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        background: white;
+        padding: 8px 12px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e5e7eb;
+    }
+    
+    @media (max-width: 768px) {
+        .login-translate-widget {
+            position: relative;
+            top: auto;
+            right: auto;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Floating Google Translate Widget for Login Page -->
+<div class="login-translate-widget md:fixed md:top-20 md:right-20 relative mb-4 md:mb-0">
+    <div class="flex items-center space-x-2">
+        <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <div id="google_translate_element_login"></div>
+    </div>
+</div>
+
+<div class="flex min-h-screen items-center justify-center py-12 px-4 sm:px-6 lg:px-8 fade-in">
+    <div class="w-full max-w-md space-y-8">
+        <div class="text-center">
+            <h2 class="text-3xl font-bold text-gray-900">Welcome Back</h2>
+            <p class="mt-2 text-gray-600">Sign in to your account</p>
+        </div>
+        
+        <form class="mt-8 space-y-6 bg-white p-8 rounded-xl shadow-lg" method="POST">
+            <div class="space-y-4">
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                    <input type="email" name="email" id="email" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                           placeholder="Enter your email">
+                </div>
+                
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" name="password" id="password" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                           placeholder="Enter your password">
+                </div>
+                
+                <div>
+                    <label for="user_type" class="block text-sm font-medium text-gray-700 mb-1">Account Type</label>
+                    <select name="user_type" id="user_type" required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                        <option value="">Select your role</option>
+                        <option value="vendor">Vendor</option>
+                        <option value="customer">Customer</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button type="submit" 
+                    class="w-full bg-primary text-white py-3 px-4 rounded-lg font-medium hover:bg-secondary transition-all transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                Sign In
+            </button>
+            
+            <div class="text-center">
+                <p class="text-gray-600">
+                    Don't have an account? 
+                    <a href="{{ url_for('register') }}" class="text-primary hover:text-secondary font-medium transition-colors">Register here</a>
+                </p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Initialize login page translate widget -->
+<script type="text/javascript">
+    function initLoginTranslate() {
+        var loginElement = document.getElementById('google_translate_element_login');
+        if (loginElement && window.google && window.google.translate) {
+            loginElement.innerHTML = "";
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'ml,pa,bn,en,hi,gu,ta,te,or,mr,kok,ks,kn,ne,mni,as,ni,ao',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element_login');
+        }
+    }
+    
+    // Initialize after Google Translate is loaded
+    setTimeout(initLoginTranslate, 1500);
+</script>
+{% endblock %}

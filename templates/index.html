@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Product Listing System{% endblock %}
+
+{% block head %}
+<!-- Additional Google Translate initialization for home page -->
+<script type="text/javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+        // Ensure Google Translate is initialized on page load
+        if (typeof googleTranslateElementInit === 'function') {
+            setTimeout(googleTranslateElementInit, 1000);
+        }
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Hero Section -->
+    <div class="text-center py-16">
+        <div class="max-w-4xl mx-auto px-4">
+            <h1 class="text-5xl font-bold text-gray-900 mb-6">Welcome to AUDILOG</h1>
+            <p class="text-xl text-gray-600 mb-8 leading-relaxed">
+                Connect vendors and customers through our comprehensive product listing platform. 
+                Manage your inventory or discover amazing products with ease.
+            </p>
+            
+            <!-- Additional Google Translate Widget for Hero Section -->
+            <div class="flex justify-center mb-6">
+                <div class="flex items-center space-x-2 bg-white px-4 py-2 rounded-lg shadow-sm border">
+                    <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="text-sm text-gray-600">Translate:</span>
+                    <div id="google_translate_element_hero"></div>
+                </div>
+            </div>
+            
+            {% if not current_user.is_authenticated %}
+                <div class="flex justify-center space-x-4">
+                    <a href="{{ url_for('register') }}" class="bg-primary text-white px-8 py-3 rounded-lg text-lg font-medium hover:bg-secondary transition-all hover-scale">
+                        Get Started
+                    </a>
+                    <a href="{{ url_for('login') }}" class="border-2 border-primary text-primary px-8 py-3 rounded-lg text-lg font-medium hover:bg-primary hover:text-white transition-all">
+                        Sign In
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="py-16 bg-white">
+        <div class="max-w-6xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center text-gray-900 mb-12">Why Choose AUDILOG?</h2>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center p-6 rounded-xl hover:shadow-lg transition-shadow hover-scale">
+                    <div class="w-16 h-16 bg-primary rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">For Vendors</h3>
+                    <p class="text-gray-600">Easily manage your product inventory, track expiry dates, and showcase your products to customers.</p>
+                </div>
+                
+                <div class="text-center p-6 rounded-xl hover:shadow-lg transition-shadow hover-scale">
+                    <div class="w-16 h-16 bg-success rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">For Customers</h3>
+                    <p class="text-gray-600">Discover fresh products, search by vendor, and find exactly what you need with our powerful filters.</p>
+                </div>
+                
+                <div class="text-center p-6 rounded-xl hover:shadow-lg transition-shadow hover-scale">
+                    <div class="w-16 h-16 bg-accent rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Quality Assured</h3>
+                    <p class="text-gray-600">Track manufacture and expiry dates to ensure you're always getting the freshest products.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    {% if current_user.is_authenticated %}
+        <div class="py-12 bg-gray-100">
+            <div class="max-w-4xl mx-auto px-4 text-center">
+                <h2 class="text-2xl font-bold text-gray-900 mb-8">Your Dashboard</h2>
+                <div class="grid md:grid-cols-2 gap-6">
+                    {% if current_user.user_type == 'vendor' %}
+                        <a href="{{ url_for('vendor_dashboard') }}" class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow hover-scale">
+                            <div class="text-primary text-2xl font-bold mb-2">Vendor Dashboard</div>
+                            <p class="text-gray-600">Manage your products and inventory</p>
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('customer_dashboard') }}" class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow hover-scale">
+                            <div class="text-primary text-2xl font-bold mb-2">Browse Products</div>
+                            <p class="text-gray-600">Discover amazing products from vendors</p>
+                        </a>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('profile') }}" class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow hover-scale">
+                        <div class="text-secondary text-2xl font-bold mb-2">Your Profile</div>
+                        <p class="text-gray-600">Update your account information</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Initialize hero translate widget -->
+<script type="text/javascript">
+    function initHeroTranslate() {
+        var heroElement = document.getElementById('google_translate_element_hero');
+        if (heroElement && window.google && window.google.translate) {
+            heroElement.innerHTML = "";
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'ml,pa,bn,en,hi,gu,ta,te,or,mr,kok,ks,kn,ne,mni,as,ni,ao',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element_hero');
+        }
+    }
+    
+    // Initialize after a short delay to ensure Google Translate is loaded
+    setTimeout(initHeroTranslate, 2000);
+</script>
+{% endblock %}
